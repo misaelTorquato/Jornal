@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jornal do Amanhã</title>
+<style>
+:root{--ink:#171717;--muted:#555;--line:#222;--paper:#fff;--soft:#e9e5dc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(135deg,#e9e5dd,#d8d3ca);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+button{font:inherit}
+.page{width:min(1120px,100% - 28px);margin:24px auto;background:var(--paper);padding:clamp(18px,4vw,48px);box-shadow:0 10px 38px #00000020;border-top:7px solid #24211d}
+.topline{display:flex;justify-content:space-between;gap:12px;border-top:2px solid var(--line);border-bottom:1px solid var(--line);padding:8px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.masthead{text-align:center;border-bottom:3px double var(--line);padding:18px 0 20px;position:relative}
+.masthead h1{font-size:clamp(40px,8.7vw,96px);line-height:.98;letter-spacing:-.055em;font-weight:normal;margin:12px 0 15px;text-transform:uppercase;text-wrap:balance}
+.masthead p{font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin:0}
+.nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.nav button{border:1px solid var(--ink);background:white;color:var(--ink);padding:10px 16px;text-transform:uppercase;letter-spacing:.07em;font-size:12px;cursor:pointer;transition:.18s}
+.nav button:hover,.nav button.active{background:var(--ink);color:white;box-shadow:3px 3px 0 #b9ad99}
+.edition{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:3px double var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.section{display:none}
+.section.active{display:block}
+.lead{display:grid;grid-template-columns:1.05fr 1.5fr;gap:clamp(18px,3vw,34px);padding:30px 0;border-bottom:2px solid var(--line)}
+.kicker{font-size:10px;letter-spacing:.17em;text-transform:uppercase;font-weight:bold;color:#555;margin:0 0 9px}
+h2,h3,h4,p{margin-top:0}
+.lead h2{font-size:clamp(30px,4.4vw,50px);line-height:1.02;letter-spacing:-.04em;margin-bottom:14px;font-weight:normal}
+.byline{font-size:11px;color:var(--muted);border-bottom:1px solid #aaa;padding-bottom:12px;margin-bottom:12px}
+.lead .intro{font-size:16px;line-height:1.55}
+.lead-main{border-left:1px solid #aaa;padding-left:clamp(16px,2.6vw,30px)}
+.lead-main p{font-size:14px;line-height:1.65;text-align:justify}
+.dropcap:first-letter{float:none;font-size:inherit;line-height:inherit;padding:0;margin:0}
+.rule-title{display:flex;align-items:center;gap:12px;text-transform:uppercase;font-size:11px;letter-spacing:.14em;margin:20px 0 14px}
+.rule-title:after{content:"";height:1px;background:var(--line);flex:1}
+.feature-row{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:18px 0;border-bottom:1px solid var(--line)}
+.story{min-width:0}
+.story h3{font-size:clamp(20px,2.6vw,29px);line-height:1.08;font-weight:normal;letter-spacing:-.025em;margin-bottom:10px;text-wrap:pretty}
+.story p{font-size:13px;line-height:1.62;text-align:justify;margin-bottom:9px}
+.story .meta{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
+.columns .story{border-right:1px solid #bbb;padding-right:18px}
+.columns .story:last-child{border-right:0;padding-right:0}
+.columns h3{font-size:22px}
+.pullquote{font-size:clamp(22px,3vw,34px);line-height:1.1;text-align:center;padding:26px 8%;margin:22px 0;border-top:3px double var(--line);border-bottom:3px double var(--line);font-style:italic;background:#faf9f6}
+.pullquote span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-top:12px}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0}
+.tip{padding:14px;border-right:1px solid #bbb}
+.tip:last-child{border:0}
+.tip b{display:block;font-size:22px;margin-bottom:6px}
+.tip p{font-size:12px;line-height:1.5;margin:0}
+.footer{border-top:3px double var(--line);margin-top:25px;padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#555}
+.smallprint{font-size:11px;line-height:1.5;color:#555}
+@media(max-width:720px){
+ .page{width:100%;margin:0;padding:18px}
+ .lead{grid-template-columns:1fr;gap:14px}
+ .lead-main{border-left:0;border-top:1px solid #aaa;padding:16px 0 0}
+ .feature-row{grid-template-columns:1fr;gap:10px}
+ .columns{grid-template-columns:1fr;gap:0}
+ .columns .story{border-right:0;border-bottom:1px solid #bbb;padding:15px 0}
+ .columns .story:last-child{border-bottom:0}
+ .tips{grid-template-columns:1fr 1fr}
+ .tip:nth-child(2){border-right:0}
+ .tip:nth-child(-n+2){border-bottom:1px solid #bbb}
+}
+@media print{
+ body{background:white}.page{width:100%;margin:0;box-shadow:none;padding:18px}
+ .nav{display:none}.section{display:block!important;break-before:page}
+}
+
+/* Acabamento editorial */
+:root{--ink:#171512;--muted:#625d54;--line:#28231e;--paper:#fffdf8;--soft:#eee8dc}
+body{background:#d9d4ca;color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+.page{width:min(1180px,100% - 30px);margin:28px auto;background:var(--paper);padding:clamp(20px,4.5vw,56px);box-shadow:0 12px 38px #211b1426;border-top:6px solid var(--ink)}
+.topline{font-size:10px;letter-spacing:.16em;padding:9px 2px;text-transform:uppercase}
+.masthead{padding:17px 0 21px;border-bottom:4px double var(--line);position:relative}
+.masthead:before{content:"";display:block;width:64px;height:3px;background:var(--ink);margin:0 auto 12px}
+.masthead h1{font-family:"Bodoni MT",Didot,"Times New Roman",serif;font-size:clamp(43px,9vw,108px);letter-spacing:-.065em;line-height:.88;margin:14px 0 18px;font-weight:normal}
+.masthead p{font-size:10px;letter-spacing:.23em}
+.nav{padding:15px 0;border-bottom:1px solid #a9a193;gap:9px}
+.nav button{font-family:Arial,sans-serif;font-weight:700;font-size:11px;letter-spacing:.09em;padding:12px 17px;border:1px solid var(--ink);box-shadow:2px 2px 0 transparent}
+.nav button:hover,.nav button.active{background:var(--ink);color:#fffdf8;box-shadow:3px 3px 0 #b8aa95;transform:translate(-1px,-1px)}
+.edition{font-size:10px;padding:11px 0;letter-spacing:.12em}
+.lead{padding:29px 0 25px;gap:clamp(20px,3.5vw,42px)}
+.kicker{font-family:Arial,sans-serif;font-size:9px;letter-spacing:.19em;color:#66513b}
+.lead h2{font-size:clamp(31px,4.5vw,54px);line-height:.99;letter-spacing:-.045em}
+.lead .intro{font-size:17px;line-height:1.5}
+.lead-main{border-left:1px solid #b7afa2;padding-left:clamp(17px,3vw,34px)}
+.lead-main p,.story p{line-height:1.72}
+.dropcap:first-letter{float:none;font-size:inherit;line-height:inherit;padding:0;margin:0}
+.rule-title{font-family:Arial,sans-serif;font-weight:700;font-size:10px;letter-spacing:.2em;margin:23px 0 15px}
+.feature-row{gap:30px;padding:21px 0}
+.story h3{font-size:clamp(21px,2.8vw,31px);line-height:1.04}
+.story .meta{font-family:Arial,sans-serif;font-size:9px;letter-spacing:.14em;margin-bottom:12px}
+.columns{gap:0;padding:20px 0}
+.columns .story{padding:0 20px;border-right:1px solid #b7afa2}
+.columns .story:first-child{padding-left:0}
+.columns .story:last-child{padding-right:0}
+.columns h3{font-size:23px}
+.pullquote{font-style:italic;font-size:clamp(23px,3.2vw,38px);line-height:1.12;padding:25px 9%;margin:23px 0;border-top:4px double var(--line);border-bottom:4px double var(--line)}
+.pullquote span{font-style:normal;font-family:Arial,sans-serif;font-size:9px;letter-spacing:.19em}
+.tips{background:#f4f0e8;border-top:1px solid #b7afa2;border-bottom:1px solid #b7afa2}
+.tip{padding:16px}
+.tip b{font-family:Arial,sans-serif;font-size:19px;letter-spacing:.03em}
+.tip p{line-height:1.6}
+.smallprint{border-left:2px solid #9a8a73;padding-left:12px;margin-top:18px}
+.footer{font-family:Arial,sans-serif;font-size:9px;letter-spacing:.14em;padding-top:14px}
+@media(max-width:720px){
+ body{background:var(--paper)}
+ .page{width:100%;margin:0;padding:18px 17px;border-top-width:4px;box-shadow:none}
+ .masthead h1{font-size:clamp(40px,10vw,66px);letter-spacing:-.06em}
+ .masthead p{font-size:9px;letter-spacing:.16em}
+ .nav button{flex:1 1 145px;padding:12px 9px;font-size:10px}
+ .lead{padding-top:22px}
+ .lead h2{font-size:clamp(32px,9vw,45px)}
+ .lead-main{padding:16px 0 0;border-left:0;border-top:1px solid #b7afa2}
+ .columns .story{padding:17px 0;border-right:0;border-bottom:1px solid #b7afa2}
+ .columns .story:first-child{padding-top:0}
+ .columns .story:last-child{border-bottom:0;padding-bottom:0}
+ .tip{padding:12px}
+}
+
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="topline"><span>Informação que transforma</span><span>Jornal escolar · Edição especial</span></div>
+  <header class="masthead">
+    <p>Consciência, escolhas e futuro</p>
+    <h1>Jornal do Amanhã</h1>
+    <p>Conhecimento para construir um mundo melhor</p>
+  </header>
+  <nav class="nav" aria-label="Seções do jornal">
+    <button class="active" type="button" data-target="consumo">Consumo consciente</button>
+    <button type="button" data-target="financas">Educação financeira</button>
+  </nav>
+  <div class="edition"><span>Especial: sociedade e cidadania</span><span>Leia · Reflita · Transforme</span></div>
+
+  <section class="section active" id="consumo">
+    <article class="lead">
+      <div>
+        <p class="kicker">Reportagem principal · Meio ambiente</p>
+        <h2>Consumir melhor é uma escolha que começa todos os dias</h2>
+        <p class="byline">COMPORTAMENTO · RESPONSABILIDADE · FUTURO</p>
+        <p class="intro">Em uma sociedade marcada pela compra rápida e pelo descarte constante, o consumo consciente propõe uma pergunta simples: eu realmente preciso disso?</p>
+      </div>
+      <div class="lead-main">
+        <p>Comprar faz parte da vida, mas cada escolha tem consequências. A fabricação de produtos utiliza água, energia e matérias-primas; o transporte também gera impactos, e aquilo que jogamos fora pode permanecer no ambiente por muitos anos.</p>
+        <p>Consumir com consciência não significa nunca comprar. Significa pensar antes de escolher, avaliar a durabilidade, evitar desperdícios e considerar como um produto foi feito e o que acontecerá com ele depois do uso.</p>
+        <p>Pequenas atitudes, repetidas por muitas pessoas, ajudam a reduzir a pressão sobre os recursos naturais e incentivam empresas e comunidades a buscar alternativas mais responsáveis.</p>
+      </div>
+    </article>
+
+    <div class="rule-title">Sociedade em pauta</div>
+    <div class="feature-row">
+      <article class="story">
+        <p class="kicker">Comportamento</p>
+        <h3>Quando comprar deixa de ser necessidade e vira impulso</h3>
+        <p class="meta">Consumo e publicidade</p>
+        <p>Promoções, tendências e anúncios nas redes sociais podem estimular compras sem planejamento. Às vezes, o desejo de acompanhar outras pessoas fala mais alto do que a necessidade real.</p>
+        <p>Esperar um dia antes de comprar, comparar opções e perguntar “vou usar isso de verdade?” são formas de evitar gastos por impulso. A decisão fica mais consciente quando existe tempo para pensar.</p>
+      </article>
+      <article class="story">
+        <p class="kicker">Meio ambiente</p>
+        <h3>O destino do lixo também faz parte da escolha</h3>
+        <p class="meta">Resíduos e reciclagem</p>
+        <p>O descarte inadequado pode contaminar o solo e a água, entupir bueiros e prejudicar animais. Separar materiais recicláveis e encaminhar resíduos especiais aos pontos corretos ajuda a diminuir esses danos.</p>
+        <p>Reduzir o lixo na origem é ainda melhor: usar itens reutilizáveis, evitar embalagens desnecessárias e aproveitar integralmente os alimentos são atitudes que fazem diferença.</p>
+      </article>
+    </div>
+
+    <div class="pullquote">“A compra mais sustentável pode ser aquela que não precisamos fazer.”<span>Uma reflexão sobre necessidade e responsabilidade</span></div>
+
+    <div class="rule-title">Atitudes que fazem diferença</div>
+    <div class="tips">
+      <div class="tip"><b>01</b><p><strong>Planeje.</strong> Faça uma lista antes de comprar e evite levar produtos desnecessários.</p></div>
+      <div class="tip"><b>02</b><p><strong>Reutilize.</strong> Conserte, doe, troque ou dê novo uso aos objetos sempre que possível.</p></div>
+      <div class="tip"><b>03</b><p><strong>Economize.</strong> Evite desperdício de água, energia e alimentos em casa e na escola.</p></div>
+      <div class="tip"><b>04</b><p><strong>Informe-se.</strong> Observe a durabilidade, a origem e a embalagem dos produtos.</p></div>
+    </div>
+
+    <div class="columns">
+      <article class="story">
+        <p class="kicker">Vida cotidiana</p>
+        <h3>Moda com menos desperdício</h3>
+        <p>Antes de comprar uma roupa nova, vale revisar o guarda-roupa, combinar peças de outras formas e procurar opções de segunda mão. Cuidar das roupas e reparar pequenos defeitos também prolonga sua vida útil.</p>
+      </article>
+      <article class="story">
+        <p class="kicker">Alimentação</p>
+        <h3>Planejar refeições evita perdas</h3>
+        <p>Organizar as compras, verificar a validade e armazenar os alimentos corretamente ajuda a evitar que comida seja jogada fora. Aproveitar talos e cascas quando apropriado também pode reduzir o desperdício.</p>
+      </article>
+      <article class="story">
+        <p class="kicker">Comunidade</p>
+        <h3>Mudanças coletivas começam perto</h3>
+        <p>Campanhas de coleta seletiva, feiras de troca e ações educativas podem envolver escolas, famílias e bairros. Quando a comunidade participa, hábitos sustentáveis tornam-se mais fáceis de manter.</p>
+      </article>
+    </div>
+    <p class="smallprint">Ponto de vista: consumir conscientemente é unir responsabilidade individual, acesso à informação e iniciativas coletivas. Nenhuma atitude isolada resolve todos os problemas, mas escolhas melhores ajudam a construir soluções.</p>
+  </section>
+
+  <section class="section" id="financas">
+    <article class="lead">
+      <div>
+        <p class="kicker">Reportagem principal · Seu dinheiro</p>
+        <h2>Educação financeira: entender o dinheiro para decidir melhor</h2>
+        <p class="byline">PLANEJAMENTO · JUROS · INVESTIMENTOS</p>
+        <p class="intro">Saber organizar o que se ganha, compreender os juros e conhecer os riscos são passos importantes para transformar objetivos em planos possíveis.</p>
+      </div>
+      <div class="lead-main">
+        <p>Educação financeira não é apenas aprender a economizar. É desenvolver ferramentas para tomar decisões: acompanhar receitas e despesas, diferenciar necessidades de desejos, planejar metas e avaliar ofertas de crédito ou investimento.</p>
+        <p>Um orçamento simples mostra para onde o dinheiro está indo. Anotar os gastos por algumas semanas pode revelar despesas pequenas que, somadas, comprometem uma parte significativa da renda.</p>
+        <p>Também é importante desconfiar de promessas de lucro garantido e rápido. Antes de contratar um produto financeiro, confira as regras, os custos, a liquidez, os riscos e se a instituição é autorizada.</p>
+      </div>
+    </article>
+
+    <div class="rule-title">Entenda a economia do dia a dia</div>
+    <div class="feature-row">
+      <article class="story">
+        <p class="kicker">Custo de vida</p>
+        <h3>Inflação: por que o dinheiro pode comprar menos?</h3>
+        <p class="meta">Preços e poder de compra</p>
+        <p>Inflação é o aumento generalizado dos preços ao longo do tempo. Quando os preços sobem e a renda não acompanha esse movimento, o mesmo valor compra menos produtos e serviços.</p>
+        <p>Comparar preços, planejar refeições, evitar desperdícios e rever gastos recorrentes pode ajudar o orçamento a enfrentar períodos de alta nos preços.</p>
+      </article>
+      <article class="story">
+        <p class="kicker">Crédito</p>
+        <h3>Juros: o preço de usar dinheiro emprestado</h3>
+        <p class="meta">Atenção aos contratos</p>
+        <p>Juros são uma remuneração pelo uso do dinheiro ao longo do tempo. Em um empréstimo, representam um custo; em certos investimentos, podem ser parte do rendimento recebido pelo investidor.</p>
+        <p>Antes de parcelar uma compra ou contratar crédito, compare o custo total, observe as taxas e confira o Custo Efetivo Total (CET), que reúne juros e outros encargos da operação.</p>
+      </article>
+    </div>
+
+    <div class="pullquote">Organizar o dinheiro hoje amplia as escolhas que você poderá fazer amanhã.<span>Planejamento financeiro começa com informação</span></div>
+
+    <div class="rule-title">Conceitos para guardar</div>
+    <div class="columns">
+      <article class="story">
+        <p class="kicker">01 · Planejamento</p>
+        <h3>Orçamento e reserva</h3>
+        <p>Registre a renda, liste despesas fixas e variáveis e defina prioridades. Quando possível, construa uma reserva para imprevistos, guardando valores compatíveis com sua realidade e mantendo acesso ao dinheiro de que possa precisar.</p>
+      </article>
+      <article class="story">
+        <p class="kicker">02 · Matemática</p>
+        <h3>Juros compostos</h3>
+        <p>Nos juros compostos, os rendimentos acumulados passam a participar dos cálculos seguintes. Por isso, o resultado depende do valor inicial, da taxa, do prazo e da frequência de capitalização. Em dívidas, o mesmo mecanismo pode aumentar o saldo devedor.</p>
+      </article>
+      <article class="story">
+        <p class="kicker">03 · Referência</p>
+        <h3>O que é CDI?</h3>
+        <p>O CDI é uma taxa de referência importante para diversos investimentos de renda fixa no Brasil. Quando um produto oferece um percentual do CDI, o rendimento acompanha essa referência conforme as regras do investimento, sem significar lucro fixo garantido em qualquer situação.</p>
+      </article>
+    </div>
+
+    <div class="feature-row">
+      <article class="story">
+        <p class="kicker">Renda fixa</p>
+        <h3>CDB: investimento emitido por bancos</h3>
+        <p>Ao investir em um Certificado de Depósito Bancário, a pessoa empresta recursos à instituição emissora e recebe remuneração conforme as condições contratadas. Existem CDBs com diferentes prazos, formas de rendimento e possibilidades de resgate.</p>
+        <p>É essencial verificar a liquidez, a tributação, as condições de vencimento e a cobertura aplicável do Fundo Garantidor de Créditos, quando existente. A cobertura tem limites e regras específicas.</p>
+      </article>
+      <article class="story">
+        <p class="kicker">Títulos e crédito imobiliário</p>
+        <h3>Tesouro Direto, LCI e LCA</h3>
+        <p>O Tesouro Direto permite que pessoas físicas invistam em títulos públicos federais, cada um com características próprias de prazo e remuneração. O preço de venda antes do vencimento pode variar.</p>
+        <p>LCI e LCA são títulos ligados, respectivamente, aos setores imobiliário e do agronegócio. As condições de prazo, liquidez, riscos e tributação devem ser conferidas antes de investir; regras tributárias podem mudar.</p>
+      </article>
+    </div>
+
+    <div class="tips">
+      <div class="tip"><b>Planeje</b><p>Defina objetivos claros e prazos realistas para cada meta.</p></div>
+      <div class="tip"><b>Compare</b><p>Observe taxas, custos, liquidez, prazo e riscos antes de escolher.</p></div>
+      <div class="tip"><b>Desconfie</b><p>Promessas de retorno alto, fácil e sem risco merecem atenção.</p></div>
+      <div class="tip"><b>Aprenda</b><p>Leia as condições do produto e procure fontes confiáveis.</p></div>
+    </div>
+    <p class="smallprint">Conteúdo educativo: este material apresenta conceitos gerais e não constitui recomendação individual de investimento. Produtos financeiros têm regras e riscos diferentes; consulte as informações oficiais e avalie sua situação antes de decidir.</p>
+  </section>
+
+  <footer class="footer"><span>Jornal do Amanhã</span><span>Informação · Consciência · Cidadania</span><span>Fim da edição</span></footer>
+</main>
+<script>
+const buttons = document.querySelectorAll('.nav button');
+const sections = document.querySelectorAll('.section');
+buttons.forEach(button => {
+  button.addEventListener('click', () => {
+    const target = button.dataset.target;
+    buttons.forEach(item => {
+      const selected = item === button;
+      item.classList.toggle('active', selected);
+      item.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    sections.forEach(section => section.classList.toggle('active', section.id === target));
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+});
+buttons.forEach(button => button.setAttribute('aria-pressed', button.classList.contains('active') ? 'true' : 'false'));
+</script>
+</body>
+</html>
